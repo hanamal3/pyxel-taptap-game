@@ -3,13 +3,15 @@
 # ============================================================
 #
 # 【どんなゲーム？】
-#   木になっている果物をタップすると、ぽとんと落ちて、
-#   下で待っている動物が「もぐもぐ」食べます。
+#   動物の頭の上の「ふきだし」に、食べたい果物が出ます。
+#   木から同じ果物を探してタップすると、ぽとんと落ちて「もぐもぐ」食べます。
+#   ちがう果物を押すと、動物が首をふって「それじゃないよ」と教えてくれます。
 #   5こ食べると「おなかいっぱい！」で踊って、次の動物がやってきます。
 #   くま・うさぎ・ねこの 3 匹ともおなかいっぱいにしたら、ゴール（みんなで踊る）です。
 #
-#   2〜3歳の子が遊ぶことを考えて、次のように作っています。
-#     - 失敗がない: どこを押しても、なにかが起きる
+#   1歳半〜3歳の子が、おうちの人と一緒に遊ぶことを考えて、次のように作っています。
+#     - 見れば分かる: ふきだしの果物を見て「りんご どれかな？」と声をかけられる
+#     - 失敗がない: どこを押しても、なにかが起きる。ちがう果物でも怒られない
 #     - 文字を使わない: 絵と音と動きだけで分かる
 #     - 顔がある: 動物が見る・食べる・笑う・びっくりする
 #     - たまに驚きがある: 草むらから小鳥が顔を出す
@@ -96,9 +98,12 @@ OUTLINE = NAVY  # 動物の輪郭の色
 # 果物（ドット絵と、タップしたときの音）
 # ------------------------------------------------------------
 # 絵は 1 文字が 1 ドットで、文字が色の番号です（0〜9 と a〜f で 16 色）。
-#   0 = 透明（何も描かない）  2 = 紫  3 = 緑  8 = 赤  9 = オレンジ  a = 黄色
+#   0 = 透明（何も描かない）  1 = 紺（ふちどり）  2 = 紫  3 = 緑  4 = 茶色
+#   6 = 水色（光っているところ）  8 = 赤  9 = オレンジ  a = 黄色  e = ピンク
 # 音は c=ド d=レ e=ミ f=ファ g=ソ a=ラ b=シ。数字は音の高さ（大きいほど高い）。
-# りんごとバナナは、最初に手で描いたドット絵と音をそのまま写しています。
+# りんごとバナナの音、バナナの絵は、最初に手で描いたものをそのまま写しています。
+# りんごとぶどうは「ひと目で分かる」ように描き直しました
+#   （りんご: 軸・へこみ・光 / ぶどう: 粒を 1 つずつ紺でふちどり）。
 #
 # ★改造ポイント: 絵や音を変えたり、新しい果物を足したりできます
 #   （絵は 16x16 ドットまで）
@@ -107,19 +112,19 @@ FRUITS = {
     "りんご": {
         "sound": "c#3c#3c#3b2b2c#3e3f3f3f3",
         "picture": [
-            "00000003333000",
-            "00000003333000",
-            "08888033333880",
-            "88888833388880",
-            "88888888888880",
-            "88888888888888",
-            "88888888888888",
-            "08888888888888",
-            "08888888888888",
-            "08888888888888",
-            "00888888888888",
-            "00888888888888",
-            "00000888888000",
+            "00000004000000",
+            "00000004033000",
+            "00000040333300",
+            "00888804088800",
+            "08888888888880",
+            "88ee8888888882",
+            "8ee88888888882",
+            "8e888888888882",
+            "88888888888822",
+            "88888888888822",
+            "08888888888220",
+            "00888888882200",
+            "00088820222000",
         ],
     },
     "バナナ": {
@@ -160,16 +165,22 @@ FRUITS = {
     "ぶどう": {
         "sound": "g3b3d4",
         "picture": [
-            "000003000000",
-            "000033000000",
-            "002220222000",
-            "022222222200",
-            "022202220220",
-            "002222222220",
-            "000222022200",
-            "000022222000",
-            "000002220000",
-            "000000200000",
+            "0000004033000",
+            "0000004330000",
+            "0000004000000",
+            "0111011101110",
+            "1622162216221",
+            "1222122212221",
+            "1222122212221",
+            "0111111111110",
+            "0016221622100",
+            "0012221222100",
+            "0012221222100",
+            "0001111111000",
+            "0000162210000",
+            "0000122210000",
+            "0000122210000",
+            "0000011100000",
         ],
     },
     "いちご": {
@@ -238,6 +249,7 @@ SOUNDS = {
     "もぐもぐ": {"notes": "c3g2c3g2", "tone": "p", "volume": "5", "effect": "n", "speed": 8, "channel": 1},
     "わらう": {"notes": "c3e3g3e3g3c4", "tone": "t", "volume": "6", "effect": "n", "speed": 5, "channel": 1},
     "びっくり": {"notes": "c3c4", "tone": "s", "volume": "5", "effect": "s", "speed": 8, "channel": 1},
+    "いやいや": {"notes": "e3c3e3c3", "tone": "t", "volume": "4", "effect": "n", "speed": 7, "channel": 1},
     "おなかいっぱい": {"notes": "c3e3g3c4rg3c4c4", "tone": "s", "volume": "5", "effect": "n", "speed": 10, "channel": 3},
     "はなび": {"notes": "c1", "tone": "n", "volume": "6", "effect": "f", "speed": 20, "channel": 3},
     "ぷるん": {"notes": "e3", "tone": "t", "volume": "4", "effect": "f", "speed": 8, "channel": 0},
@@ -337,14 +349,14 @@ def tri_with_outline(x1, y1, x2, y2, x3, y3, col):
 class Fruit:
     FALL_TIME = 30  # 口に届くまでのフレーム数（0.5 秒）
 
-    def __init__(self, spot_x, spot_y):
+    def __init__(self, spot_x, spot_y, name):
         self.spot_x = spot_x  # 木になっている場所
         self.spot_y = spot_y
-        self.grow()
+        self.grow(name)
 
-    def grow(self):
+    def grow(self, name):
         """新しい果物を、小さい状態から生やす。"""
-        self.name = random.choice(FRUIT_NAMES)
+        self.name = name
         self.x = self.spot_x
         self.y = self.spot_y
         self.state = "なっている"  # なっている / おちている / なくなった
@@ -367,9 +379,13 @@ class Fruit:
         play_sound(self.name)
 
     def shake(self):
-        """動物が忙しくて食べられないときは、ぷるんと揺れるだけ。"""
+        """食べてもらえないときは、ぷるんと揺れるだけ。"""
         self.shake_time = 20
         play_sound("ぷるん")
+
+    def is_ready_to_grow(self):
+        """なくなってから時間がたって、次の果物を生やしてよいか。"""
+        return self.state == "なくなった" and self.timer <= 0
 
     def update(self, mouth_x, mouth_y):
         """毎フレームの動き。動物の口に届いたら True を返す。"""
@@ -389,26 +405,29 @@ class Fruit:
                 return True
 
         elif self.state == "なくなった":
-            self.timer -= 1
-            if self.timer <= 0:
-                self.grow()
+            self.timer -= 1  # 0 になったら、Game が次の果物を生やす
 
         return False
 
-    def draw(self):
+    def draw(self, is_wanted=False):
+        """is_wanted が True なら、動物が食べたい果物なので、ぴょこぴょこ動かして目立たせる。"""
         if self.state == "なくなった":
             return
         if self.state == "なっている":
             pyxel.line(self.spot_x, 16, self.spot_x, self.spot_y - 6, BROWN)  # 木とつながる茎
         wobble = math.sin(self.shake_time * 0.8) * 2  # 揺れているときは左右にずらす
+        hop = 0
+        if is_wanted and self.state == "なっている":
+            hop = abs(math.sin(pyxel.frame_count * 0.1)) * 3
         rotate = self.timer * 12 if self.state == "おちている" else 0  # 落ちるときはくるくる回す
-        draw_fruit(self.name, self.x + wobble, self.y, self.size, rotate)
+        draw_fruit(self.name, self.x + wobble, self.y - hop, self.size, rotate)
 
 
 # ------------------------------------------------------------
 # 動物: 気分（mood）によって、動きと顔が変わる
 # ------------------------------------------------------------
-#   あるいてくる → まつ ⇄ あける（果物を待つ）→ もぐもぐ → にっこり → まつ …
+#   あるいてくる → まつ（ふきだしで果物をおねだり）→ あける（果物を待つ）→ もぐもぐ → にっこり → まつ …
+#   ちがう果物を押されたら → いやいや（首をふる）→ まつ
 #   FULL_COUNT こ食べたら → おどる → かえる（右へ歩いていく）
 #   押されたら → にっこり または びっくり
 
@@ -420,6 +439,7 @@ class Animal:
         self.jump_height = 0.0
         self.jump_speed = 0.0
         self.eaten = []  # 食べた果物の名前（お皿に表示する）
+        self.wanted = None  # 食べたい果物の名前（ふきだしに出す）。None なら、まだ決めていない
         self.mood = "あるいてくる"
         self.mood_timer = 0  # 今の気分が終わるまでの残り時間。0 なら終わりなし
         self.blink_time = 0  # まばたきの残り時間
@@ -446,6 +466,15 @@ class Animal:
     def is_touched(self, x, y):
         return math.hypot(x - self.x, y - (self.y - self.jump_height)) <= 18
 
+    def can_eat(self):
+        """果物を受け取れるか。おねだり中で、口がふさがっていないとき。"""
+        if self.wanted is None or self.is_busy():
+            return False
+        return self.mood not in ("あける", "もぐもぐ")
+
+    def wants(self, fruit_name):
+        return fruit_name == self.wanted
+
     # ---- 動作 ----
 
     def set_mood(self, mood, time=0):
@@ -464,14 +493,24 @@ class Animal:
         self.look_x = dx / distance
         self.look_y = dy / distance
 
+    def ask_for(self, fruit_name):
+        """食べたい果物を決めて、ふきだしで見せる。"""
+        self.wanted = fruit_name
+
     def wait_for_fruit(self):
         """果物が落ちてくるのを、口をあけて待つ。"""
         self.set_mood("あける")
 
     def eat(self, fruit_name):
         self.eaten.append(fruit_name)
+        self.wanted = None  # 食べ終わったら、次に食べたいものを決め直す
         self.set_mood("もぐもぐ", 50)
         play_sound("もぐもぐ")
+
+    def say_no(self):
+        """ちがう果物を押されたとき。首をふるだけで、怒らない。"""
+        self.set_mood("いやいや", 40)
+        play_sound("いやいや")
 
     def smile(self):
         self.set_mood("にっこり", 40)
@@ -547,6 +586,8 @@ class Animal:
         y = self.y - self.jump_height
         if self.mood == "おどる":
             x += math.sin(pyxel.frame_count * 0.3) * 4  # 踊るときは左右にゆらゆら
+        elif self.mood == "いやいや":
+            x += math.sin(pyxel.frame_count * 0.6) * 3  # 首をふるように、左右にすばやく
         self.draw_body(x, y)
         self.draw_ears(x, y)
         self.draw_face(x, y)
@@ -614,7 +655,7 @@ class Animal:
                 pyxel.circ(ex, ey, 3, WHITE)
                 pyxel.circb(ex, ey, 3, NAVY)
                 pyxel.pset(ex, ey, NAVY)
-            elif self.blink_time > 0:
+            elif self.blink_time > 0 or self.mood == "いやいや":
                 pyxel.line(ex - 2, ey, ex + 2, ey, NAVY)  # 目を閉じている
             else:
                 # 見ている方向に、黒目を少しずらす
@@ -640,12 +681,33 @@ class Animal:
             pyxel.rect(x - 3, my - 3, 7, 3, self.kind["inner"])
         elif self.mood == "びっくり":
             pyxel.circb(x, my + 1, 2, NAVY)
+        elif self.mood == "いやいや":
+            # への字の口
+            pyxel.line(x - 3, my + 1, x, my - 1, NAVY)
+            pyxel.line(x, my - 1, x + 3, my + 1, NAVY)
         else:
             # ω の形の口
             pyxel.line(x - 3, my, x - 1, my + 1, NAVY)
             pyxel.line(x - 1, my + 1, x, my, NAVY)
             pyxel.line(x, my, x + 1, my + 1, NAVY)
             pyxel.line(x + 1, my + 1, x + 3, my, NAVY)
+
+    def draw_bubble(self):
+        """顔の右に、ふきだしで食べたい果物を出す。
+        文字が読めなくても、絵を見れば「これがほしいんだな」と分かる。"""
+        if not self.can_eat():
+            return
+        head_y = self.y - self.jump_height
+        bx = self.x + 40  # ふきだしの真ん中
+        by = head_y - 8
+        if self.mood == "いやいや":
+            by -= abs(math.sin(pyxel.frame_count * 0.4)) * 4  # 「これだよ！」とはねる
+        # しっぽ（顔の方を向いた三角）→ 丸 → もう一度しっぽの白（丸とつなげる）→ 果物 の順に描く
+        tail = (bx - 13, by - 2, bx - 13, by + 6, self.x + 16, head_y + 2)
+        tri_with_outline(*tail, WHITE)
+        elli_with_outline(bx - 16, by - 15, 32, 30, WHITE)
+        pyxel.tri(*tail, WHITE)
+        draw_fruit(self.wanted, bx, by, 1.5)
 
     def draw_plates(self):
         """左下にお皿を並べて、あと何こ食べたらいいかを見せる。
@@ -788,7 +850,11 @@ class Game:
     def reset(self):
         """最初の状態にもどす（ゴールのあと、もう一度遊ぶときにも使う）。"""
         self.scene = "スタート"
-        self.fruits = [Fruit(x, y) for x, y in FRUIT_SPOTS]
+        # 木には、ちがう種類の果物を並べる（同じものがあると、どれを押すか迷うため）
+        names = random.sample(FRUIT_NAMES, len(FRUIT_SPOTS))
+        self.fruits = []
+        for (x, y), name in zip(FRUIT_SPOTS, names):
+            self.fruits.append(Fruit(x, y, name))
         self.animal_number = 0  # 今いる動物は、ANIMALS の何番目か
         self.animal = Animal(self.animal_number)
         self.party = []  # ゴールで踊る動物たち
@@ -812,11 +878,14 @@ class Game:
 
         for fruit in self.fruits:
             if fruit.can_pick(x, y):
-                if self.animal.is_busy():
-                    fruit.shake()
-                else:
-                    fruit.fall()
+                if not self.animal.can_eat():
+                    fruit.shake()  # 動物がまだ準備できていない
+                elif self.animal.wants(fruit.name):
+                    fruit.fall()  # 正解！ 口に向かって落ちる
                     self.animal.wait_for_fruit()
+                else:
+                    fruit.shake()  # ちがう果物。動物が首をふって教える
+                    self.animal.say_no()
                 return
 
         if self.animal.is_touched(x, y):
@@ -883,6 +952,14 @@ class Game:
                 self.add_sparks(mouth_x, mouth_y, WHITE, 6, speed=1.5)
             if fruit.state == "おちている":
                 falling_fruit = fruit
+            if fruit.is_ready_to_grow():
+                fruit.grow(self.choose_new_fruit_name())
+
+        # 食べたいものがまだ決まっていなければ、木になっている果物から 1 つ選ぶ
+        if self.animal.mood == "まつ" and self.animal.wanted is None:
+            ready_names = [fruit.name for fruit in self.fruits if fruit.state == "なっている"]
+            if ready_names:
+                self.animal.ask_for(random.choice(ready_names))
 
         # 動物の目は、落ちてくる果物か、押した場所を見る
         if falling_fruit is not None:
@@ -907,6 +984,12 @@ class Game:
         self.bird.update()
         for flower in self.flowers:
             flower.update()
+
+    def choose_new_fruit_name(self):
+        """木にまだない果物から、次に生やすものを選ぶ。"""
+        on_tree = [fruit.name for fruit in self.fruits if fruit.state != "なくなった"]
+        choices = [name for name in FRUIT_NAMES if name not in on_tree]
+        return random.choice(choices)
 
     def start_goal(self):
         """ゴール: 全部の動物が横に並んで踊る。"""
@@ -949,9 +1032,10 @@ class Game:
             self.bird.draw()
             self.draw_bush()  # 小鳥より後に描くと、小鳥が草むらのうしろにかくれる
             self.animal.draw()
+            self.animal.draw_bubble()
             self.animal.draw_plates()
             for fruit in self.fruits:
-                fruit.draw()
+                fruit.draw(is_wanted=self.animal.can_eat() and self.animal.wants(fruit.name))
             if self.should_show_hint():
                 self.draw_hint()
 
@@ -966,17 +1050,19 @@ class Game:
             spark.draw()
 
     def should_show_hint(self):
-        """最初の 1 こを食べるまでと、しばらく何も押さないときは、指でヒントを出す。"""
-        if self.animal.is_busy():
+        """指でヒントを出すか。出すのは次のとき:
+        最初の 1 こを食べるまで / ちがう果物を押したとき / しばらく何も押さないとき"""
+        if not self.animal.can_eat():
             return False
         first_time = self.animal_number == 0 and len(self.animal.eaten) == 0
-        return first_time or self.idle_time > HINT_TIME
+        wrong_fruit = self.animal.mood == "いやいや"
+        return first_time or wrong_fruit or self.idle_time > HINT_TIME
 
     def draw_hint(self):
-        ready_fruits = [fruit for fruit in self.fruits if fruit.state == "なっている"]
-        if ready_fruits:
-            fruit = ready_fruits[len(ready_fruits) // 2]  # まんなかに近い果物を指す
-            draw_hand(fruit.x, fruit.y + 10)
+        """動物が食べたい果物を、指でトントンと指す。"""
+        for fruit in self.fruits:
+            if fruit.state == "なっている" and self.animal.wants(fruit.name):
+                draw_hand(fruit.x, fruit.y + 10)
 
     def draw_background(self):
         pyxel.cls(SKY)  # 空
